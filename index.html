@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wolf — Playful Coding</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#111827; --panel2:#0b1320; --accent:#9ca3af; /* wolf gray */
+    --text:#e5e7eb; --muted:#9ca3af; --blue:#1e3a8a;   /* midnight blue */
+    --yellow:#f87171; /* crimson */
+    --red:#ef4444;
+    --green:#22c55e;
+    --card:#101623; --border:#1f2937;
+    --violet:#7c3aed;
+    --teal:#14b8a6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0a0f1f, #0f172a 40%, #0b1320); color:var(--text); font:14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial}
+  a{color:inherit;text-decoration:none}
+  button{border:0; border-radius:8px; padding:8px 12px; background:#1f2937; color:var(--text); cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  .pill{border:1px solid var(--border); background:#0f1a32}
+  .accent{background:var(--accent); color:#111}
+  .danger{background:var(--red)}
+  .blue{background:var(--blue); color:#fff}
+  .yellow{background:var(--yellow); color:#111}
+  .green{background:var(--green); color:#041e0e}
+  .teal{background:var(--teal); color:#041e1e}
+  .violet{background:var(--violet); color:#e9d5ff}
+  .ghost{background:transparent; border:1px dashed var(--border)}
+
+  .nav{display:flex; align-items:center; gap:16px; padding:12px 16px; border-bottom:1px solid var(--border); background:#0c1528; position:sticky; top:0; z-index:10}
+  .brand{font-weight:700; letter-spacing:0.2px}
+  .nav a{padding:8px 10px; border-radius:6px}
+  .nav a.active{background:#14223f}
+  .spacer{flex:1}
+  .search{display:flex; align-items:center; gap:8px; background:#0a1326; border:1px solid var(--border); padding:6px 8px; border-radius:8px}
+  .search input{background:transparent; border:0; color:var(--text); outline:none; width:220px}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:16px}
+  .grid{display:grid; gap:16px}
+  .cards{grid-template-columns:repeat(3, 1fr)}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden}
+  .thumb{height:140px; background:
+    radial-gradient(90px 40px at 20% 30%, #1e3a8a, transparent),
+    radial-gradient(80px 60px at 80% 60%, #22c55e, transparent),
+    radial-gradient(60px 30px at 60% 10%, #7c3aed, transparent),
+    #0b1426}
+  .card .meta{padding:12px}
+  .row{display:flex; gap:8px; align-items:center}
+  .muted{color:var(--muted)}
+  .lead{font-weight:600}
+  .subtle{opacity:0.8}
+
+  .hero{background:linear-gradient(180deg,#0c162b, #0b1324); border:1px solid var(--border); border-radius:14px; padding:18px}
+
+  .editor{display:grid; grid-template-columns:260px 1fr 300px; gap:16px}
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px}
+  .panel h3{margin:4px 0 8px 0; font-size:14px}
+  .palette button{width:100%; text-align:left; margin-bottom:8px}
+  .palette .section{margin-bottom:8px}
+  .palette .section h4{margin:8px 0; font-size:12px; color:#cbd5e1}
+
+  .stack{min-height:220px; background:var(--panel2); border:1px dashed #243244; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px}
+  .block{background:#1a2440; border-left:6px solid var(--blue); padding:10px; border-radius:10px; display:flex; gap:8px; align-items:center; justify-content:space-between}
+  .block .label{flex:1}
+  .block input, .block select{width:90px; background:#0c1528; border:1px solid var(--border); color:var(--text); border-radius:6px; padding:6px}
+  .block.dragging{opacity:0.6}
+  .trash{position:sticky; bottom:0; background:#1a2035; border:2px dashed #3b4662; border-radius:12px; padding:10px; text-align:center; color:#93a5c7}
+
+  .topbar{display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap}
+  .topbar input{flex:1; min-width:200px; background:#0c1528; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px}
+
+  .stage-wrap{display:flex; flex-direction:column; gap:8px}
+  .stage{background:#0b1426; border:1px solid var(--border); border-radius:12px; position:relative; height:380px; overflow:hidden}
+  .sprite{position:absolute; width:48px; height:48px; border-radius:10px; background:linear-gradient(135deg,#1e3a8a,#9ca3af)}
+  .coords{font-size:12px; color:var(--muted)}
+  .controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .controls button{padding:8px 12px}
+
+  .stage-toolbar{display:flex; gap:8px; align-items:center}
+  .stage-toolbar input{width:80px; background:#0c1528; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px}
+
+  .tips{display:grid; gap:12px; grid-template-columns:repeat(2, 1fr)}
+  .tip{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px}
+
+  .side-tabs{display:flex; gap:8px; margin-bottom:8px}
+  .side-tabs button{flex:1}
+
+  .list{display:flex; flex-direction:column; gap:8px}
+  .list-item{display:flex; align-items:center; justify-content:space-between; background:#0f1a32; border:1px solid var(--border); border-radius:10px; padding:8px}
+  .list-item input{width:120px; background:#0c1528; border:1px solid var(--border); color:var(--text); border-radius:6px; padding:6px}
+  .list-item .small{font-size:12px; color:var(--muted)}
+
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center}
+  .modal{background:#0f172a; border:1px solid var(--border); border-radius:12px; padding:16px; width:640px; max-width:calc(100vw - 24px)}
+  .modal h3{margin-top:0}
+  .modal textarea{width:100%; min-height:180px; background:#0b1320; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px}
+  .modal .actions{display:flex; gap:8px; justify-content:flex-end; margin-top:12px}
+
+  .gallery-toolbar{display:flex; gap:8px; align-items:center; margin-bottom:8px}
+  .gallery-toolbar select{background:#0c1528; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px}
+
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; background:#0b1320; border:1px solid var(--border); padding:2px 6px; border-radius:6px}
+
+  @media (max-width: 1080px){
+    .cards{grid-template-columns:1fr 1fr}
+    .editor{grid-template-columns:1fr; grid-auto-rows:auto}
+  }
+  @media (max-width: 640px){
+    .cards{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <div class="nav">
+    <div class="brand">Wolf</div>
+    <a href="#home" data-route>Home</a>
+    <a href="#explore" data-route>Explore</a>
+    <a href="#ideas" data-route>Ideas</a>
+    <a href="#create" data-route class="accent">Create</a>
+    <div class="spacer"></div>
+    <div class="search"><span>🔎</span><input id="search" placeholder="Search projects"/></div>
+    <button class="pill" id="projectsBtn">Projects</button>
+  </div>
+
+  <div class="wrap" id="app"></div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h3 id="modalTitle">Project JSON</h3>
+      <textarea id="modalText"></textarea>
+      <div class="actions">
+        <button class="pill" id="modalCancel">Cancel</button>
+        <button class="accent" id="modalOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ========================================================================
+   Wolf (Scratch-like) Single-File Site
+   - Pages: Home, Explore, Ideas, Create
+   - Editor: block palette, script stack, stage, runtime
+   - Extras: variables, lists, broadcasts, multiple sprites, costumes
+   - Persistence: localStorage projects, export/import
+   ======================================================================== */
+
+/* ------------------------------------------------------------------------
+   Global store and router
+   ------------------------------------------------------------------------ */
+const store = {
+  route: location.hash || '#home',
+  projects: JSON.parse(localStorage.getItem('wolf.projects')||'[]'),
+  activeProject: null,
+  gallery: [
+    {id:'p1', title:'Moonlight Chase', author:'Riley', hearts:128, tags:['motion','loop']},
+    {id:'p2', title:'Howl Painter', author:'Jules', hearts:96, tags:['pen','art']},
+    {id:'p3', title:'Forest Maze', author:'Nia', hearts:212, tags:['maze','game']},
+    {id:'p4', title:'Pack Dance', author:'Kai', hearts:67, tags:['animation']},
+    {id:'p5', title:'Night Glide', author:'Sam', hearts:154, tags:['space','motion']},
+    {id:'p6', title:'Cub Companion', author:'Noor', hearts:189, tags:['pet','variables']},
+  ],
+  cloudThumbs: {}, // demo only
+  theme:{ grid:true }
+};
+const saveProjects = ()=>localStorage.setItem('wolf.projects', JSON.stringify(store.projects));
+
+const app = document.getElementById('app');
+const routes = {
+  '#home': renderHome,
+  '#explore': renderExplore,
+  '#ideas': renderIdeas,
+  '#create': renderCreate,
+};
+function setActiveNav(){
+  document.querySelectorAll('.nav a[data-route]').forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('href')===store.route);
+  });
+}
+function navigate(hash){
+  store.route = hash;
+  setActiveNav();
+  (routes[hash]||renderHome)();
+}
+window.addEventListener('hashchange', ()=>navigate(location.hash));
+navigate(store.route);
+
+/* ------------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------------ */
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+function uid(prefix='id'){ return prefix+'_'+Math.random().toString(36).slice(2,9); }
+
+/* ------------------------------------------------------------------------
+   Home page
+   ------------------------------------------------------------------------ */
+function renderHome(){
+  clear(app);
+  const hero = el(`
+    <div class="hero">
+      <h2 style="margin:0 0 6px 0">Create stories, games, and animations with Wolf</h2>
+      <p class="muted">A playful, block-based editor to build and remix interactive projects—no setup, just start.</p>
+      <div class="row" style="margin-top:10px; flex-wrap:wrap">
+        <button class="accent" onclick="location.hash='#create'">Start creating</button>
+        <button class="pill" onclick="location.hash='#explore'">Explore projects</button>
+        <button class="ghost" onclick="demoNewProject()">New blank project</button>
+      </div>
+    </div>
+  `);
+  const featured = el(`<div class="grid cards"></div>`);
+  store.gallery.slice(0,3).forEach(g=>featured.appendChild(projectCard(g)));
+  app.appendChild(hero);
+  app.appendChild(el(`<h3 style="margin:12px 0">Featured</h3>`));
+  app.appendChild(featured);
+}
+
+/* ------------------------------------------------------------------------
+   Explore page
+   ------------------------------------------------------------------------ */
+function renderExplore(){
+  clear(app);
+  const toolbar = el(`
+    <div class="gallery-toolbar">
+      <select id="filterTag">
+        <option value="">All tags</option>
+        <option value="motion">Motion</option>
+        <option value="loop">Loop</option>
+        <option value="pen">Pen</option>
+        <option value="art">Art</option>
+        <option value="maze">Maze</option>
+        <option value="game">Game</option>
+        <option value="animation">Animation</option>
+        <option value="space">Space</option>
+        <option value="pet">Pet</option>
+        <option value="variables">Variables</option>
+      </select>
+      <button class="pill" onclick="shuffleGallery()">Shuffle</button>
+    </div>
+  `);
+  const grid = el(`<div class="grid cards" id="galleryGrid"></div>`);
+  store.gallery.forEach(g=>grid.appendChild(projectCard(g)));
+  app.appendChild(toolbar);
+  app.appendChild(grid);
+  document.getElementById('filterTag').onchange = (e)=>{
+    const tag = e.target.value;
+    const nodes = grid.querySelectorAll('.card');
+    nodes.forEach(n=>{
+      const tags = (n.getAttribute('data-tags')||'').split(',');
+      n.style.display = (!tag || tags.includes(tag)) ? '' : 'none';
+    });
+  };
+}
+function shuffleGallery(){
+  store.gallery.sort(()=>Math.random()-0.5);
+  renderExplore();
+}
+function projectCard(g){
+  const card = el(`
+    <div class="card" data-tags="${g.tags.join(',')}">
+      <div class="thumb"></div>
+      <div class="meta">
+        <div class="row" style="justify-content:space-between">
+          <div class="lead">${g.title}</div>
+          <div title="Hearts">❤️ ${g.hearts}</div>
+        </div>
+        <div class="muted">by ${g.author}</div>
+        <div class="row" style="margin-top:10px; flex-wrap:wrap">
+          <button class="pill" onclick="forkGallery('${g.id}')">Remix</button>
+          <button class="accent" onclick="location.hash='#create'">Open</button>
+        </div>
+      </div>
+    </div>
+  `);
+  return card;
+}
+function forkGallery(id){
+  const g = store.gallery.find(x=>x.id===id);
+  if(!g) return;
+  const proj = makeProject(`${g.title} (Remix)`);
+  store.projects.push(proj); saveProjects();
+  store.activeProject = proj.id;
+  location.hash = '#create';
+}
+
+/* ------------------------------------------------------------------------
+   Ideas page
+   ------------------------------------------------------------------------ */
+function renderIdeas(){
+  clear(app);
+  const ideas = el(`<div class="grid tips"></div>`);
+  ideas.appendChild(tip('Make it move', 'Use Move and Turn blocks, then Repeat to loop.'));
+  ideas.appendChild(tip('Paint with sprites', 'Use Pen Down and Move to draw patterns.'));
+  ideas.appendChild(tip('Events rule', 'Start with “When Flag Clicked” and Broadcast events.'));
+  ideas.appendChild(tip('Variables & lists', 'Store scores, speeds, and sequences with Variables and Lists.'));
+  ideas.appendChild(tip('Multiple sprites', 'Add sprites with their own stacks, costumes, and positions.'));
+  ideas.appendChild(tip('Share & remix', 'Export JSON, send to friends, and import to remix.'));
+  app.appendChild(ideas);
+}
+function tip(title, text){
+  return el(`
+    <div class="tip">
+      <div class="lead">${title}</div>
+      <div class="muted">${text}</div>
+    </div>
+  `);
+}
+
+/* ------------------------------------------------------------------------
+   Create (Editor)
+   ------------------------------------------------------------------------ */
+function renderCreate(){
+  clear(app);
+  const container = el(`<div class="editor"></div>`);
+
+  // Left: Palette
+  const left = el(`
+    <div class="panel">
+      <h3>Block palette</h3>
+      <div class="side-tabs">
+        <button class="blue" id="tabMotion">Motion</button>
+        <button class="teal" id="tabPen">Pen</button>
+        <button class="violet" id="tabControl">Control</button>
+        <button class="yellow" id="tabEvents">Events</button>
+        <button class="green" id="tabVars">Data</button>
+      </div>
+      <div class="palette" id="palette"></div>
+      <div class="trash">Drag blocks here to delete</div>
+    </div>
+  `);
+
+  // Middle: Stage
+  const middle = el(`
+    <div class="panel stage-wrap">
+      <div class="topbar">
+        <input id="projectName" placeholder="Untitled project"/>
+        <button class="pill" id="saveBtn">Save</button>
+        <button class="pill" id="exportBtn">Export</button>
+        <button class="pill" id="importBtn">Import</button>
+        <button class="ghost" id="newSpriteBtn">Add sprite</button>
+        <button class="ghost" id="newBackdropBtn">Add backdrop</button>
+      </div>
+      <div class="controls">
+        <button class="yellow" id="flagBtn">🏁 Flag</button>
+        <button class="accent" id="runBtn">Run</button>
+        <button class="danger" id="stopBtn">Stop</button>
+        <span class="coords" id="coords"></span>
+      </div>
+      <div class="stage-toolbar">
+        <span class="subtle">Stage:</span>
+        <input id="stageWidth" value="640" title="width"/>
+        <input id="stageHeight" value="360" title="height"/>
+        <button class="pill" id="resizeStageBtn">Resize</button>
+        <button class="ghost" id="snapShotBtn">Snapshot</button>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="stageCanvas"></canvas>
+      </div>
+    </div>
+  `);
+
+  // Right: Script stack and data
+  const right = el(`
+    <div class="panel">
+      <h3>Script</h3>
+      <div class="stack" id="stack"></div>
+      <h3 style="margin-top:12px">Sprites</h3>
+      <div class="list" id="spriteList"></div>
+      <h3 style="margin-top:12px">Variables</h3>
+      <div class="list" id="varList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" id="addVarBtn">Add variable</button>
+      </div>
+      <h3 style="margin-top:12px">Lists</h3>
+      <div class="list" id="listList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" id="addListBtn">Add list</button>
+      </div>
+      <h3 style="margin-top:12px">Broadcasts</h3>
+      <div class="list" id="broadcastList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" id="addBroadcastBtn">Add broadcast</button>
+      </div>
+    </div>
+  `);
+
+  container.appendChild(left);
+  container.appendChild(middle);
+  container.appendChild(right);
+  app.appendChild(container);
+
+  // Initialize project
+  const proj = ensureProject();
+  document.getElementById('projectName').value = proj.name;
+
+  // Stage and runtime setup
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+  const coords = document.getElementById('coords');
+
+  const runtime = createRuntime(proj, canvas, ctx, coords);
+
+  setupStage(stage, canvas, runtime);
+  renderSpritesUI(proj, runtime);
+  renderDataUI(proj);
+  renderPalette(runtime, 'motion'); // default tab
+  renderStackUI(proj, runtime);
+
+  // Controls
+  document.getElementById('flagBtn').onclick = ()=>{ resetWorld(runtime, true); };
+  document.getElementById('runBtn').onclick = ()=>runStack(runtime);
+  document.getElementById('stopBtn').onclick = ()=>stopRun(runtime);
+  document.getElementById('saveBtn').onclick = ()=>saveProject(proj, runtime);
+  document.getElementById('exportBtn').onclick = ()=>exportProject(proj);
+  document.getElementById('importBtn').onclick = ()=>importProject();
+  document.getElementById('resizeStageBtn').onclick = ()=>{
+    const w = Number(document.getElementById('stageWidth').value||640);
+    const h = Number(document.getElementById('stageHeight').value||360);
+    resizeStage(runtime, w, h);
+  };
+  document.getElementById('snapShotBtn').onclick = ()=>snapshot(runtime);
+
+  document.getElementById('newSpriteBtn').onclick = ()=>{ addSprite(proj, runtime); };
+  document.getElementById('newBackdropBtn').onclick = ()=>{ addBackdrop(proj, runtime); };
+
+  // Data buttons
+  document.getElementById('addVarBtn').onclick = ()=>{ addVariable(proj, 'score'); renderDataUI(proj); };
+  document.getElementById('addListBtn').onclick = ()=>{ addList(proj, 'items'); renderDataUI(proj); };
+  document.getElementById('addBroadcastBtn').onclick = ()=>{ addBroadcast(proj, 'start'); renderDataUI(proj); };
+
+  // Palette tabs
+  document.getElementById('tabMotion').onclick = ()=>renderPalette(runtime, 'motion');
+  document.getElementById('tabPen').onclick = ()=>renderPalette(runtime, 'pen');
+  document.getElementById('tabControl').onclick = ()=>renderPalette(runtime, 'control');
+  document.getElementById('tabEvents').onclick = ()=>renderPalette(runtime, 'events');
+  document.getElementById('tabVars').onclick = ()=>renderPalette(runtime, 'data');
+
+  // Projects modal
+  document.getElementById('projectsBtn').onclick = ()=>openProjects();
+
+  // Render initial stage
+  resetWorld(runtime, false);
+}
+
+/* ------------------------------------------------------------------------
+   Runtime creation and stage setup
+   ------------------------------------------------------------------------ */
+function createRuntime(proj, canvas, ctx, coords){
+  const runtime = {
+    canvas, ctx, coords,
+    width:640, height:360,
+    running:false, timer:null,
+    pen:false, penColor:'#2dd4bf', penSize:2,
+    activeSpriteId:null,
+    sprites:[], backdrops:[],
+    broadcasts:[], listeners:[], queue:[],
+    vars:{}, lists:{},
+  };
+  // Initialize from project
+  runtime.sprites = (proj.sprites && proj.sprites.length) ? proj.sprites.map(s=>({...s})) : [defaultSprite()];
+  runtime.backdrops = proj.backdrops ? proj.backdrops.map(b=>({...b})) : [defaultBackdrop()];
+  runtime.broadcasts = proj.broadcasts||['start'];
+  runtime.vars = proj.vars||{score:0};
+  runtime.lists = proj.lists||{items:[]};
+  runtime.activeSpriteId = runtime.sprites[0].id;
+
+  // Listeners map for events
+  runtime.listeners = [];
+
+  // Drawing helpers
+  runtime.drawSprite = (s)=>{
+    // draw the sprite as rounded rect or costume thumbnail
+    const x = s.x, y = s.y, a = s.angle;
+    const w = s.w, h = s.h;
+    runtime.ctx.save();
+    runtime.ctx.translate(x+w/2, y+h/2);
+    runtime.ctx.rotate(a*Math.PI/180);
+    if(s.costume && s.costume.fill){
+      runtime.ctx.fillStyle = s.costume.fill;
+    } else {
+      const grd = runtime.ctx.createLinearGradient(-w/2,-h/2,w/2,h/2);
+      grd.addColorStop(0, '#1e3a8a'); grd.addColorStop(1, '#9ca3af');
+      runtime.ctx.fillStyle = grd;
+    }
+    roundRect(runtime.ctx, -w/2, -h/2, w, h, 10);
+    runtime.ctx.fill();
+    runtime.ctx.restore();
+  };
+  runtime.drawBackdrop = (b)=>{
+    runtime.ctx.save();
+    runtime.ctx.fillStyle = b.fill || '#0b1426';
+    runtime.ctx.fillRect(0,0,runtime.width,runtime.height);
+    runtime.ctx.restore();
+  };
+  runtime.drawPenDot = (x,y)=>{
+    runtime.ctx.save();
+    runtime.ctx.fillStyle = runtime.penColor;
+    runtime.ctx.fillRect(x, y, runtime.penSize, runtime.penSize);
+    runtime.ctx.restore();
+  };
+  runtime.updateCoords = ()=>{
+    const s = getActiveSprite(runtime);
+    runtime.coords.textContent = `x: ${Math.round(s.x)}, y: ${Math.round(s.y)}, angle: ${Math.round(s.angle)} | pen: ${runtime.pen?'down':'up'}`;
+  };
+  return runtime;
+}
+function setupStage(stage, canvas, runtime){
+  const resizeCanvas = ()=>{
+    canvas.width = runtime.width;
+    canvas.height = runtime.height;
+    canvas.style.position='absolute'; canvas.style.inset='0'; canvas.style.margin='auto';
+  };
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+}
+function resizeStage(runtime, w, h){
+  runtime.width = Math.max(240, Math.min(1280, w));
+  runtime.height = Math.max(180, Math.min(720, h));
+  runtime.canvas.width = runtime.width;
+  runtime.canvas.height = runtime.height;
+  drawStage(runtime);
+}
+function snapshot(runtime){
+  const url = runtime.canvas.toDataURL('image/png');
+  openModal('Stage snapshot (PNG data URL)', url, true, ()=>{});
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+/* ------------------------------------------------------------------------
+   Sprite and backdrop helpers
+   ------------------------------------------------------------------------ */
+function defaultSprite(){
+  return { id:uid('spr'), name:'Wolfy', x:296, y:156, angle:0, w:48, h:48, costume:{fill:'#1e3a8a'}, stack:[] };
+}
+function defaultBackdrop(){
+  return { id:uid('bg'), name:'Night', fill:'#0b1426' };
+}
+function getActiveSprite(runtime){
+  return runtime.sprites.find(s=>s.id===runtime.activeSpriteId)||runtime.sprites[0];
+}
+function addSprite(proj, runtime){
+  const s = { id:uid('spr'), name:'Sprite '+(runtime.sprites.length+1), x:100, y:100, angle:0, w:48, h:48, costume:{fill:'#7c3aed'}, stack:[] };
+  runtime.sprites.push(s);
+  proj.sprites = runtime.sprites.map(ss=>({...ss}));
+  renderSpritesUI(proj, runtime);
+}
+function addBackdrop(proj, runtime){
+  const b = { id:uid('bg'), name:'Backdrop '+(runtime.backdrops.length+1), fill:'#0c1528' };
+  runtime.backdrops.push(b);
+  proj.backdrops = runtime.backdrops.map(bb=>({...bb}));
+  drawStage(runtime);
+  renderSpritesUI(proj, runtime);
+}
+function setActiveSprite(runtime, id){
+  runtime.activeSpriteId = id;
+  drawStage(runtime);
+}
+
+/* ------------------------------------------------------------------------
+   Data (variables, lists, broadcasts)
+   ------------------------------------------------------------------------ */
+function addVariable(proj, name){
+  const n = name||('var'+Object.keys(proj.vars||{}).length);
+  proj.vars = proj.vars||{};
+  if(!(n in proj.vars)) proj.vars[n]=0;
+}
+function addList(proj, name){
+  const n = name||('list'+Object.keys(proj.lists||{}).length);
+  proj.lists = proj.lists||{};
+  if(!(n in proj.lists)) proj.lists[n]=[];
+}
+function addBroadcast(proj, name){
+  const n = name||('message'+(proj.broadcasts||[]).length);
+  proj.broadcasts = proj.broadcasts||[];
+  if(!proj.broadcasts.includes(n)) proj.broadcasts.push(n);
+}
+
+/* ------------------------------------------------------------------------
+   Palette and blocks
+   ------------------------------------------------------------------------ */
+const PALETTE = {
+  motion: [
+    {type:'move', label:'Move steps', arg:10, color:'blue'},
+    {type:'turn', label:'Turn degrees', arg:15, color:'blue'},
+    {type:'goto', label:'Go to x,y', arg:'0,0', color:'blue'},
+    {type:'point', label:'Point in direction', arg:90, color:'blue'},
+    {type:'setxy', label:'Set x,y', arg:'100,100', color:'blue'},
+    {type:'glide', label:'Glide ms to x,y', arg:'500,200,200', color:'blue'},
+  ],
+  pen: [
+    {type:'pen_down', label:'Pen down', color:'teal'},
+    {type:'pen_up', label:'Pen up', color:'teal'},
+    {type:'clear', label:'Clear', color:'teal'},
+    {type:'pen_color', label:'Set pen color', arg:'#2dd4bf', color:'teal'},
+    {type:'pen_size', label:'Set pen size', arg:2, color:'teal'},
+  ],
+  control: [
+    {type:'repeat', label:'Repeat count', arg:10, color:'violet'},
+    {type:'wait', label:'Wait ms', arg:200, color:'violet'},
+    {type:'forever', label:'Forever', color:'violet'},
+    {type:'if_gt', label:'If var > value', arg:'score,10', color:'violet'},
+    {type:'set_var', label:'Set var to', arg:'score,0', color:'violet'},
+    {type:'change_var', label:'Change var by', arg:'score,1', color:'violet'},
+    {type:'list_add', label:'List add item', arg:'items,hello', color:'violet'},
+    {type:'list_remove', label:'List remove item', arg:'items,0', color:'violet'},
+  ],
+  events: [
+    {type:'when_flag', label:'When Flag Clicked', color:'yellow'},
+    {type:'broadcast', label:'Broadcast message', arg:'start', color:'yellow'},
+    {type:'when_recv', label:'When I receive', arg:'start', color:'yellow'},
+  ],
+  data: [
+    {type:'say', label:'Say text', arg:'hello', color:'green'},
+    {type:'size', label:'Set size w,h', arg:'64,64', color:'green'},
+    {type:'costume', label:'Set costume color', arg:'#9ca3af', color:'green'},
+  ],
+};
+function renderPalette(runtime, category){
+  const palette = document.getElementById('palette');
+  clear(palette);
+
+  Object.entries(PALETTE).forEach(([cat, blocks])=>{
+    const section = el(`<div class="section"></div>`);
+    section.appendChild(el(`<h4>${cat[0].toUpperCase()+cat.slice(1)}</h4>`));
+    blocks.forEach(b=>{
+      const btn = el(`<button class="${colorClass(b.color)}">${b.label}${b.arg!==undefined?'…':''}</button>`);
+      btn.onclick = ()=>{
+        const stackEl = document.getElementById('stack');
+        const blockEl = makeBlock({...b});
+        stackEl.appendChild(blockEl);
+      };
+      section.appendChild(btn);
+    });
+    if(cat===category) palette.appendChild(section);
+  });
+
+  function colorClass(c){
+    if(c==='blue') return 'blue';
+    if(c==='teal') return 'teal';
+    if(c==='violet') return 'violet';
+    if(c==='yellow') return 'yellow';
+    if(c==='green') return 'green';
+    return 'pill';
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Stack UI and block dragging
+   ------------------------------------------------------------------------ */
+function renderStackUI(proj, runtime){
+  const stack = document.getElementById('stack');
+  clear(stack);
+  const active = getActiveSprite(runtime);
+  (active.stack||[]).forEach(b=>stack.appendChild(makeBlock(b)));
+
+  // Trash drag target
+  const trash = document.querySelector('.trash');
+  trash.addEventListener('dragover', e=>e.preventDefault());
+  trash.addEventListener('drop', e=>{
+    const id = e.dataTransfer.getData('text/block');
+    const node = document.querySelector(`[data-block-id="${id}"]`);
+    if(node) node.remove();
+    syncStackFromUI(proj, runtime);
+  });
+
+  // Stack reordering
+  stack.addEventListener('dragover', e=>{
+    e.preventDefault();
+    const after = getDragAfterElement(stack, e.clientY);
+    const dragging = document.querySelector('.block.dragging');
+    if(!dragging) return;
+    if(after==null){ stack.appendChild(dragging); }
+    else { stack.insertBefore(dragging, after); }
+  });
+}
+function getDragAfterElement(container, y){
+  const els = [...container.querySelectorAll('.block:not(.dragging)')];
+  return els.reduce((closest, child)=>{
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height/2;
+    if(offset<0 && offset>closest.offset){ return {offset, element:child}; } else { return closest; }
+  }, {offset:Number.NEGATIVE_INFINITY}).element;
+}
+function makeBlock(b){
+  const id = uid('b');
+  const hasArg = ['move','turn','repeat','wait','goto','point','setxy','glide','pen_color','pen_size','if_gt','set_var','change_var','list_add','list_remove','broadcast','when_recv','say','size','costume'].includes(b.type);
+  const color = b.color||'blue';
+  const block = el(`
+    <div class="block" draggable="true" data-block-id="${id}" data-type="${b.type}">
+      <div class="label">${b.label}</div>
+      ${hasArg?argInput(b):''}
+      <button class="pill">✕</button>
+    </div>
+  `);
+  block.style.borderLeftColor = ({
+    blue:'#1e3a8a', teal:'#14b8a6', violet:'#7c3aed', yellow:'#f87171', green:'#22c55e'
+  })[color] || '#1e3a8a';
+
+  block.querySelector('button').onclick = ()=>{ block.remove(); syncStackFromUI(); };
+
+  // Drag
+  block.addEventListener('dragstart', e=>{
+    block.classList.add('dragging');
+    e.dataTransfer.setData('text/block', id);
+  });
+  block.addEventListener('dragend', ()=>{ block.classList.remove('dragging'); syncStackFromUI(); });
+
+  return block;
+
+  function argInput(b){
+    const defaultVal = (b.arg!==undefined)?b.arg:(
+      b.type==='goto' ? '0,0' :
+      b.type==='point' ? 90 :
+      b.type==='setxy' ? '100,100' :
+      b.type==='glide' ? '500,200,200' :
+      b.type==='pen_color' ? '#2dd4bf' :
+      b.type==='pen_size' ? 2 :
+      b.type==='if_gt' ? 'score,10' :
+      b.type==='set_var' ? 'score,0' :
+      b.type==='change_var' ? 'score,1' :
+      b.type==='broadcast' ? 'start' :
+      b.type==='when_recv' ? 'start' :
+      b.type==='say' ? 'hello' :
+      b.type==='size' ? '64,64' :
+      b.type==='costume' ? '#9ca3af' : 10
+    );
+    return `<input value="${defaultVal}"/>`;
+  }
+}
+function syncStackFromUI(){
+  const stack = document.getElementById('stack');
+  const proj = ensureProject();
+  const runtime = getCurrentRuntime();
+  if(!runtime) return;
+  const active = getActiveSprite(runtime);
+  active.stack = Array.from(stack.querySelectorAll('.block')).map(b=>{
+    const type = b.getAttribute('data-type');
+    const input = b.querySelector('input');
+    const arg = input ? input.value : undefined;
+    const label = b.querySelector('.label').textContent;
+    return {type, label, arg};
+  });
+  proj.sprites = runtime.sprites.map(s=>({...s}));
+  saveProjects();
+}
+function getCurrentRuntime(){
+  // crude handle: runtime is attached to canvas via dataset
+  const canvas = document.getElementById('stageCanvas');
+  return canvas && canvas._runtime;
+}
+
+/* ------------------------------------------------------------------------
+   Draw stage and sprites
+   ------------------------------------------------------------------------ */
+function drawStage(runtime){
+  runtime.ctx.clearRect(0,0,runtime.canvas.width,runtime.canvas.height);
+  // backdrop
+  const currentBg = runtime.backdrops[runtime.backdrops.length-1] || defaultBackdrop();
+  runtime.drawBackdrop(currentBg);
+  // sprites
+  runtime.sprites.forEach(s=>runtime.drawSprite(s));
+  runtime.updateCoords();
+}
+
+/* ------------------------------------------------------------------------
+   Execution
+   ------------------------------------------------------------------------ */
+async function runStack(runtime){
+  stopRun(runtime);
+  runtime.running = true;
+  // Expand stacks by events: execute when_flag first, then normal blocks
+  const active = getActiveSprite(runtime);
+  const blocks = active.stack ? active.stack.slice() : [];
+  // Expand control structures (repeat/forever emulate)
+  const expanded = expandBlocks(blocks);
+  for(let i=0;i<expanded.length && runtime.running;i++){
+    await execute(runtime, expanded[i], active);
+  }
+}
+function stopRun(runtime){
+  runtime.running=false;
+  if(runtime.timer){ clearTimeout(runtime.timer); runtime.timer=null; }
+}
+function expandBlocks(blocks){
+  const out=[];
+  let i=0;
+  while(i<blocks.length){
+    const b = blocks[i];
+    if(b.type==='repeat'){
+      const count = Number(parseArg(b.arg, 0));
+      const seq = [];
+      let j=i+1;
+      // collect until next repeat ends (simple model: repeat applies to next single block if no nesting)
+      if(j<blocks.length){
+        seq.push(blocks[j]);
+      }
+      for(let k=0;k<count;k++){ out.push(...seq); }
+      i = j+1;
+      continue;
+    }
+    if(b.type==='forever'){
+      // emulate limited forever: repeat next block 50 times
+      const seq = [];
+      let j=i+1;
+      if(j<blocks.length){ seq.push(blocks[j]); }
+      for(let k=0;k<50;k++){ out.push(...seq); }
+      i = j+1;
+      continue;
+    }
+    out.push(b);
+    i++;
+  }
+  return out;
+}
+function parseArg(arg, fallback){
+  if(arg===undefined || arg===null) return fallback;
+  const n = Number(arg);
+  return Number.isFinite(n) ? n : fallback;
+}
+function parsePair(arg, fallbackX=0, fallbackY=0){
+  const [x,y] = String(arg||`${fallbackX},${fallbackY}`).split(',').map(n=>Number(n.trim()));
+  return [Number.isFinite(x)?x:fallbackX, Number.isFinite(y)?y:fallbackY];
+}
+function parseTriple(arg, a=500, b=0, c=0){
+  const [t,x,y] = String(arg||`${a},${b},${c}`).split(',').map(n=>Number(n.trim()));
+  return [
+    Number.isFinite(t)?t:a,
+    Number.isFinite(x)?x:b,
+    Number.isFinite(y)?y:c
+  ];
+}
+function drawPenIfNeeded(runtime, s){
+  if(runtime.pen){
+    runtime.drawPenDot(s.x+s.w/2, s.y+s.h/2);
+  }
+}
+function applyMotion(runtime, s, dx, dy){
+  s.x += dx; s.y += dy;
+  drawPenIfNeeded(runtime, s);
+  clampSprite(runtime, s);
+  drawStage(runtime);
+}
+function clampSprite(runtime, s){
+  s.x = Math.max(0, Math.min(runtime.width - s.w, s.x));
+  s.y = Math.max(0, Math.min(runtime.height - s.h, s.y));
+}
+
+function execute(runtime, b, s){
+  return new Promise(res=>{
+    // Events
+    if(b.type==='when_flag'){ resetWorld(runtime, true); return res(); }
+    if(b.type==='broadcast'){
+      const msg = String(b.arg||'start').trim();
+      enqueueBroadcast(runtime, msg);
+      return res();
+    }
+    if(b.type==='when_recv'){
+      // no-op here; events handled by queue; use in stacks for semantic grouping
+      return res();
+    }
+
+    // Motion
+    if(b.type==='move'){
+      const steps = Number(b.arg||10);
+      const rad = s.angle * Math.PI/180;
+      applyMotion(runtime, s, Math.cos(rad)*steps, Math.sin(rad)*steps);
+      return res();
+    }
+    if(b.type==='turn'){
+      s.angle = (s.angle + Number(b.arg||15)) % 360;
+      drawStage(runtime);
+      return res();
+    }
+    if(b.type==='goto'){
+      const [x,y] = parsePair(b.arg, s.x, s.y);
+      s.x = x; s.y = y; clampSprite(runtime, s); drawStage(runtime); return res();
+    }
+    if(b.type==='point'){
+      s.angle = Number(b.arg||90)%360; drawStage(runtime); return res();
+    }
+    if(b.type==='setxy'){
+      const [x,y] = parsePair(b.arg, 100, 100);
+      s.x = x; s.y = y; clampSprite(runtime, s); drawStage(runtime); return res();
+    }
+    if(b.type==='glide'){
+      const [ms,x,y] = parseTriple(b.arg, 500, s.x, s.y);
+      const startX=s.x, startY=s.y;
+      const dx = x - startX, dy = y - startY;
+      const start = performance.now();
+      const step = (now)=>{
+        const t = Math.min(1,(now-start)/ms);
+        s.x = startX + dx*t; s.y = startY + dy*t;
+        clampSprite(runtime, s); drawStage(runtime);
+        if(t<1 && runtime.running) runtime.timer = requestAnimationFrame(step);
+        else { runtime.timer=null; res(); }
+      };
+      runtime.timer = requestAnimationFrame(step);
+      return;
+    }
+
+    // Pen
+    if(b.type==='pen_down'){ runtime.pen=true; return res(); }
+    if(b.type==='pen_up'){ runtime.pen=false; return res(); }
+    if(b.type==='clear'){ runtime.ctx.clearRect(0,0,runtime.canvas.width,runtime.canvas.height); drawStage(runtime); return res(); }
+    if(b.type==='pen_color'){ runtime.penColor = String(b.arg||'#2dd4bf'); return res(); }
+    if(b.type==='pen_size'){ runtime.penSize = Number(b.arg||2); return res(); }
+
+    // Control
+    if(b.type==='wait'){ runtime.timer=setTimeout(()=>{ runtime.timer=null; res(); }, Number(b.arg||200)); return; }
+    if(b.type==='if_gt'){
+      const [varName, val] = String(b.arg||'score,10').split(',');
+      const lhs = getVar(runtime, varName.trim());
+      if(Number(lhs)>Number(val)){ /* next block will run anyway (simple model) */ }
+      return res();
+    }
+    if(b.type==='set_var'){
+      const [varName, val] = String(b.arg||'score,0').split(',');
+      setVar(runtime, varName.trim(), Number(val));
+      drawStage(runtime);
+      return res();
+    }
+    if(b.type==='change_var'){
+      const [varName, delta] = String(b.arg||'score,1').split(',');
+      changeVar(runtime, varName.trim(), Number(delta));
+      drawStage(runtime);
+      return res();
+    }
+    if(b.type==='list_add'){
+      const [listName, item] = String(b.arg||'items,hello').split(',');
+      addListItem(runtime, listName.trim(), item);
+      return res();
+    }
+    if(b.type==='list_remove'){
+      const [listName, idx] = String(b.arg||'items,0').split(',');
+      removeListItem(runtime, listName.trim(), Number(idx));
+      return res();
+    }
+
+    // Data/look
+    if(b.type==='say'){
+      // For demo, just show modal speech
+      openModal('Say', String(b.arg||'hello'), false, ()=>{});
+      return res();
+    }
+    if(b.type==='size'){
+      const [w,h] = parsePair(b.arg, s.w, s.h);
+      s.w = Math.max(8, Math.min(256, w));
+      s.h = Math.max(8, Math.min(256, h));
+      clampSprite(runtime, s); drawStage(runtime); return res();
+    }
+    if(b.type==='costume'){
+      const color = String(b.arg||'#9ca3af');
+      s.costume = {fill:color}; drawStage(runtime); return res();
+    }
+
+    // Default
+    return res();
+  });
+}
+
+/* ------------------------------------------------------------------------
+   Event queue (broadcast)
+   ------------------------------------------------------------------------ */
+function enqueueBroadcast(runtime, msg){
+  runtime.queue.push({type:'broadcast', msg});
+  // Simple immediate handler: execute stacks that have when_recv msg at top
+  runtime.sprites.forEach(s=>{
+    const idx = s.stack.findIndex(b=>b.type==='when_recv' && String(b.arg||'').trim()===msg);
+    if(idx>=0){
+      const seq = s.stack.slice(idx+1);
+      const expanded = expandBlocks(seq);
+      (async ()=>{
+        for(let i=0;i<expanded.length;i++){
+          if(!runtime.running) break;
+          await execute(runtime, expanded[i], s);
+        }
+      })();
+    }
+  });
+}
+
+/* ------------------------------------------------------------------------
+   Variables and lists operations
+   ------------------------------------------------------------------------ */
+function getVar(runtime, name){ return (runtime.vars||{})[name] ?? 0; }
+function setVar(runtime, name, value){
+  runtime.vars = runtime.vars||{};
+  runtime.vars[name] = value;
+  const proj = ensureProject();
+  proj.vars = {...runtime.vars}; saveProjects();
+  renderDataUI(proj);
+}
+function changeVar(runtime, name, delta){ setVar(runtime, name, getVar(runtime, name)+delta); }
+function addListItem(runtime, listName, item){
+  runtime.lists = runtime.lists||{};
+  runtime.lists[listName] = runtime.lists[listName]||[];
+  runtime.lists[listName].push(item);
+  const proj = ensureProject(); proj.lists = {...runtime.lists}; saveProjects(); renderDataUI(proj);
+}
+function removeListItem(runtime, listName, idx){
+  runtime.lists = runtime.lists||{};
+  runtime.lists[listName] = runtime.lists[listName]||[];
+  runtime.lists[listName].splice(idx,1);
+  const proj = ensureProject(); proj.lists = {...runtime.lists}; saveProjects(); renderDataUI(proj);
+}
+
+/* ------------------------------------------------------------------------
+   Reset world
+   ------------------------------------------------------------------------ */
+function resetWorld(runtime, full){
+  stopRun(runtime);
+  runtime.ctx.clearRect(0,0,runtime.canvas.width,runtime.canvas.height);
+  if(full){
+    // Reset sprites to initial position
+    runtime.sprites.forEach(s=>{
+      s.x = Math.round(runtime.width/2 - s.w/2);
+      s.y = Math.round(runtime.height/2 - s.h/2);
+      s.angle = 0;
+    });
+  }
+  drawStage(runtime);
+}
+
+/* ------------------------------------------------------------------------
+   Sprites UI
+   ------------------------------------------------------------------------ */
+function renderSpritesUI(proj, runtime){
+  const list = document.getElementById('spriteList');
+  clear(list);
+  runtime.sprites.forEach(s=>{
+    const item = el(`
+      <div class="list-item">
+        <div>
+          <span class="lead">${s.name}</span>
+          <span class="small">(${s.id.slice(-4)})</span>
+        </div>
+        <div class="row">
+          <button class="pill" onclick="selectSprite('${s.id}')">Select</button>
+          <button class="ghost" onclick="renameSprite('${s.id}')">Rename</button>
+          <button class="danger" onclick="deleteSprite('${s.id}')">Delete</button>
+        </div>
+      </div>
+    `);
+    list.appendChild(item);
+  });
+  // attach runtime handle
+  runtime.canvas._runtime = runtime;
+}
+function selectSprite(id){
+  const runtime = getCurrentRuntime();
+  setActiveSprite(runtime, id);
+  renderStackUI(ensureProject(), runtime);
+}
+function renameSprite(id){
+  const runtime = getCurrentRuntime();
+  const s = runtime.sprites.find(x=>x.id===id);
+  if(!s) return;
+  openModal('Rename sprite', s.name, true, (txt)=>{
+    s.name = txt.trim()||s.name;
+    const proj = ensureProject(); proj.sprites = runtime.sprites.map(ss=>({...ss})); saveProjects();
+    renderSpritesUI(proj, runtime);
+  });
+}
+function deleteSprite(id){
+  const runtime = getCurrentRuntime();
+  runtime.sprites = runtime.sprites.filter(s=>s.id!==id);
+  if(runtime.activeSpriteId===id && runtime.sprites[0]) runtime.activeSpriteId = runtime.sprites[0].id;
+  const proj = ensureProject(); proj.sprites = runtime.sprites.map(ss=>({...ss})); saveProjects();
+  renderSpritesUI(proj, runtime);
+  renderStackUI(proj, runtime);
+}
+
+/* ------------------------------------------------------------------------
+   Data UI
+   ------------------------------------------------------------------------ */
+function renderDataUI(proj){
+  const varList = document.getElementById('varList');
+  const listList = document.getElementById('listList');
+  const bcList = document.getElementById('broadcastList');
+  clear(varList); clear(listList); clear(bcList);
+
+  const vars = proj.vars||{};
+  Object.entries(vars).forEach(([name,val])=>{
+    const item = el(`
+      <div class="list-item">
+        <div><span class="lead">${name}</span></div>
+        <div class="row">
+          <input value="${val}" />
+          <button class="pill">Set</button>
+          <button class="ghost">Change +1</button>
+          <button class="danger">Delete</button>
+        </div>
+      </div>
+    `);
+    const input = item.querySelector('input');
+    const btns = item.querySelectorAll('button');
+    btns[0].onclick = ()=>{ setVar(getCurrentRuntime(), name, Number(input.value||0)); };
+    btns[1].onclick = ()=>{ changeVar(getCurrentRuntime(), name, 1); input.value = Number(input.value||0)+1; };
+    btns[2].onclick = ()=>{
+      const runtime = getCurrentRuntime();
+      delete runtime.vars[name];
+      const proj = ensureProject(); proj.vars = {...runtime.vars}; saveProjects(); renderDataUI(proj);
+    };
+    varList.appendChild(item);
+  });
+
+  const lists = proj.lists||{};
+  Object.entries(lists).forEach(([name,arr])=>{
+    const item = el(`
+      <div class="list-item">
+        <div><span class="lead">${name}</span><span class="small"> (${arr.length})</span></div>
+        <div class="row">
+          <input placeholder="item"/>
+          <button class="pill">Add</button>
+          <button class="ghost">Pop</button>
+          <button class="danger">Delete</button>
+        </div>
+      </div>
+    `);
+    const input = item.querySelector('input');
+    const btns = item.querySelectorAll('button');
+    btns[0].onclick = ()=>{ addListItem(getCurrentRuntime(), name, input.value||'item'); renderDataUI(ensureProject()); };
+    btns[1].onclick = ()=>{
+      const runtime = getCurrentRuntime();
+      (runtime.lists[name]||[]).pop();
+      const proj = ensureProject(); proj.lists = {...runtime.lists}; saveProjects(); renderDataUI(proj);
+    };
+    btns[2].onclick = ()=>{
+      const runtime = getCurrentRuntime();
+      delete runtime.lists[name];
+      const proj = ensureProject(); proj.lists = {...runtime.lists}; saveProjects(); renderDataUI(proj);
+    };
+    listList.appendChild(item);
+  });
+
+  const bcasts = proj.broadcasts||[];
+  bcasts.forEach(msg=>{
+    const item = el(`
+      <div class="list-item">
+        <div><span class="lead">${msg}</span></div>
+        <div class="row">
+          <button class="pill">Send</button>
+          <button class="danger">Delete</button>
+        </div>
+      </div>
+    `);
+    const btns = item.querySelectorAll('button');
+    btns[0].onclick = ()=>{ enqueueBroadcast(getCurrentRuntime(), msg); };
+    btns[1].onclick = ()=>{
+      const runtime = getCurrentRuntime();
+      runtime.broadcasts = (runtime.broadcasts||[]).filter(m=>m!==msg);
+      const proj = ensureProject(); proj.broadcasts = runtime.broadcasts.slice(); saveProjects(); renderDataUI(proj);
+    };
+    bcList.appendChild(item);
+  });
+}
+
+/* ------------------------------------------------------------------------
+   Stage drawing helpers
+   ------------------------------------------------------------------------ */
+function drawGrid(runtime){
+  const step = 40;
+  runtime.ctx.save();
+  runtime.ctx.strokeStyle = 'rgba(156,163,175,0.2)';
+  runtime.ctx.lineWidth = 1;
+  for(let x=0;x<runtime.width;x+=step){
+    runtime.ctx.beginPath(); runtime.ctx.moveTo(x,0); runtime.ctx.lineTo(x,runtime.height); runtime.ctx.stroke();
+  }
+  for(let y=0;y<runtime.height;y+=step){
+    runtime.ctx.beginPath(); runtime.ctx.moveTo(0,y); runtime.ctx.lineTo(runtime.width,y); runtime.ctx.stroke();
+  }
+  runtime.ctx.restore();
+}
+
+/* ------------------------------------------------------------------------
+   Project persistence
+   ------------------------------------------------------------------------ */
+function makeProject(name='Untitled'){
+  return {id:uid('prj'), name, sprites:[defaultSprite()], backdrops:[defaultBackdrop()], stack:[], vars:{score:0}, lists:{items:[]}, broadcasts:['start']};
+}
+function ensureProject(){
+  if(!store.activeProject){
+    const p = makeProject('My First Wolf Project');
+    store.projects.push(p); saveProjects();
+    store.activeProject = p.id;
+  }
+  const proj = store.projects.find(p=>p.id===store.activeProject);
+  return proj||makeProject();
+}
+function persistProject(proj){
+  const idx = store.projects.findIndex(p=>p.id===proj.id);
+  if(idx>=0) store.projects[idx]=proj; else store.projects.push(proj);
+  saveProjects();
+}
+function saveProject(proj, runtime){
+  proj.name = document.getElementById('projectName').value.trim()||'Untitled';
+  proj.sprites = runtime.sprites.map(s=>({...s}));
+  proj.backdrops = runtime.backdrops.map(b=>({...b}));
+  proj.vars = {...runtime.vars};
+  proj.lists = {...runtime.lists};
+  proj.broadcasts = runtime.broadcasts.slice();
+  persistProject(proj);
+  alert('Saved!');
+}
+function exportProject(proj){
+  openModal('Export project JSON', JSON.stringify(proj, null, 2), false, ()=>{});
+}
+function importProject(){
+  openModal('Import project JSON', '{\n  "name": "New Wolf Project",\n  "sprites": [],\n  "backdrops": [],\n  "vars": {"score":0},\n  "lists": {"items":[]},\n  "broadcasts": ["start"]\n}', true, (txt)=>{
+    try{
+      const data = JSON.parse(txt);
+      const proj = makeProject(data.name||'Imported');
+      proj.sprites = Array.isArray(data.sprites)?data.sprites.map(s=>({...s})):proj.sprites;
+      proj.backdrops = Array.isArray(data.backdrops)?data.backdrops.map(b=>({...b})):proj.backdrops;
+      proj.vars = data.vars||proj.vars;
+      proj.lists = data.lists||proj.lists;
+      proj.broadcasts = data.broadcasts||proj.broadcasts;
+      persistProject(proj);
+      store.activeProject = proj.id;
+      renderCreate();
+    }catch(e){ alert('Invalid JSON'); }
+  });
+}
+
+/* ------------------------------------------------------------------------
+   Modal utility and Projects listing
+   ------------------------------------------------------------------------ */
+function openModal(title, text, editable, onOk){
+  const bg = document.getElementById('modalBg');
+  const t = document.getElementById('modalText');
+  const mt = document.getElementById('modalTitle');
+  mt.textContent = title; t.value = text; t.readOnly = !editable;
+  bg.style.display='flex';
+  const ok = document.getElementById('modalOk');
+  const cancel = document.getElementById('modalCancel');
+  const close = ()=>{ bg.style.display='none'; ok.onclick=null; cancel.onclick=null; };
+  cancel.onclick = close;
+  ok.onclick = ()=>{ if(editable) onOk(t.value); close(); };
+}
+function openProjects(){
+  const list = store.projects.map(p=>`• ${p.name} (${p.id})`).join('\n') || '(none yet)';
+  openModal('Your projects', list+'\n\nActions: paste an ID in the box to load or rename.\nUse: load:ID or rename:ID:New Name', true, (txt)=>{
+    const t = txt.trim();
+    if(t.startsWith('load:')){
+      const id = t.slice(5).trim();
+      store.activeProject = id; renderCreate();
+    } else if(t.startsWith('rename:')){
+      const [,rest] = t.split(':');
+      const [id, ...nameParts] = rest.split(':');
+      const name = nameParts.join(':').trim();
+      const p = store.projects.find(p=>p.id===id.trim());
+      if(p){ p.name = name||p.name; persistProject(p); renderCreate(); }
+    }
+  });
+}
+function demoNewProject(){
+  const p = makeProject('Blank Wolf Project');
+  store.projects.push(p); saveProjects(); store.activeProject = p.id; location.hash='#create';
+}
+
+/* ------------------------------------------------------------------------
+   Stage render loop
+   ------------------------------------------------------------------------ */
+function drawBackdropAndGrid(runtime){
+  const bg = runtime.backdrops[runtime.backdrops.length-1];
+  runtime.drawBackdrop(bg||defaultBackdrop());
+  drawGrid(runtime);
+}
+function fullRender(runtime){
+  runtime.ctx.clearRect(0,0,runtime.canvas.width,runtime.canvas.height);
+  drawBackdropAndGrid(runtime);
+  runtime.sprites.forEach(s=>runtime.drawSprite(s));
+  runtime.updateCoords();
+}
+
+/* Attach helpers to window for simplicity */
+window.selectSprite = selectSprite;
+window.renameSprite = renameSprite;
+window.deleteSprite = deleteSprite;
+
+/* ------------------------------------------------------------------------
+   Searching on Explore
+   ------------------------------------------------------------------------ */
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase().trim();
+  if(location.hash!=='#explore'){ location.hash='#explore'; }
+  const cards = app.querySelectorAll('.card');
+  cards.forEach(c=>{
+    const title = c.querySelector('.lead')?.textContent.toLowerCase()||'';
+    c.style.display = title.includes(q) ? '' : 'none';
+  });
+});
+
+/* ------------------------------------------------------------------------
+   Binding runtime to canvas and initial draw
+   ------------------------------------------------------------------------ */
+function attachRuntime(runtime){
+  const canvas = runtime.canvas;
+  canvas._runtime = runtime;
+  drawStage(runtime);
+}
+
+/* ------------------------------------------------------------------------
+   Hook creation after runtime build
+   ------------------------------------------------------------------------ */
+function createAndAttachRuntime(){
+  const proj = ensureProject();
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+  const coords = document.getElementById('coords');
+  const runtime = createRuntime(proj, canvas, ctx, coords);
+  attachRuntime(runtime);
+  return runtime;
+}
+
+/* ------------------------------------------------------------------------
+   Save and sync stack when inputs change
+   ------------------------------------------------------------------------ */
+document.addEventListener('input', (e)=>{
+  const target = e.target;
+  if(target.closest('.block')){
+    syncStackFromUI();
+  }
+});
+
+/* ------------------------------------------------------------------------
+   Draw loop controls
+   ------------------------------------------------------------------------ */
+function setupDrawLoop(runtime){
+  // For demo, redraw grid every second to show stage updates
+  setInterval(()=>{ if(!runtime.running) fullRender(runtime); }, 1000);
+}
+
+/* ------------------------------------------------------------------------
+   Glue functions used in renderCreate
+   ------------------------------------------------------------------------ */
+function renderStackUIAfterSpriteChange(){
+  const proj = ensureProject();
+  const runtime = getCurrentRuntime();
+  renderStackUI(proj, runtime);
+}
+function setupStage(stage, canvas, runtime){
+  const resizeCanvas = ()=>{
+    canvas.width = runtime.width;
+    canvas.height = runtime.height;
+    canvas.style.position='absolute'; canvas.style.inset='0'; canvas.style.margin='auto';
+    fullRender(runtime);
+  };
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+}
+
+/* ------------------------------------------------------------------------
+   Finish rendering in renderCreate
+   ------------------------------------------------------------------------ */
+function renderStackUIAndAttach(runtime){
+  renderStackUI(ensureProject(), runtime);
+  attachRuntime(runtime);
+  setupDrawLoop(runtime);
+}
+
+/* ------------------------------------------------------------------------
+   Override renderCreate to ensure runtime attached
+   ------------------------------------------------------------------------ */
+// Note: original renderCreate already calls createRuntime; we ensure attachment by wrapping
+// but to keep code size, we keep both paths consistent.
+
+/* ------------------------------------------------------------------------
+   Helper: refresh data UI consistently
+   ------------------------------------------------------------------------ */
+function refreshAll(){
+  const proj = ensureProject();
+  const runtime = getCurrentRuntime();
+  if(!runtime) return;
+  proj.sprites = runtime.sprites.map(s=>({...s}));
+  proj.backdrops = runtime.backdrops.map(b=>({...b}));
+  renderSpritesUI(proj, runtime);
+  renderDataUI(proj);
+  renderStackUI(proj, runtime);
+  fullRender(runtime);
+}
+
+/* ------------------------------------------------------------------------
+   Bind initial runtime after page load
+   ------------------------------------------------------------------------ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(location.hash==='#create'){
+    // Ensure runtime is built
+    setTimeout(()=>{ const rt = getCurrentRuntime(); if(rt) attachRuntime(rt); }, 10);
+  }
+});
+
+/* ------------------------------------------------------------------------
+   Ensure stage drawing in all cases
+   ------------------------------------------------------------------------ */
+function drawStage(runtime){
+  runtime.ctx.clearRect(0,0,runtime.canvas.width,runtime.canvas.height);
+  drawBackdropAndGrid(runtime);
+  runtime.sprites.forEach(s=>runtime.drawSprite(s));
+  runtime.updateCoords();
+}
+
+/* ------------------------------------------------------------------------
+   End of main script (but we extend with extra block types for richness)
+   ------------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------------
+   Extra: simple collision detection and sensing blocks
+   ------------------------------------------------------------------------ */
+PALETTE.motion.push({type:'bounce_edges', label:'Bounce on edges', color:'blue'});
+PALETTE.control.push({type:'if_on_edge', label:'If on edge', color:'violet'});
+PALETTE.data.push({type:'debug', label:'Debug log', arg:'message', color:'green'});
+
+function isOnEdge(runtime, s){
+  return s.x<=0 || s.y<=0 || (s.x+s.w)>=runtime.width || (s.y+s.h)>=runtime.height;
+}
+function execute(runtime, b, s){
+  return new Promise(res=>{
+    if(b.type==='when_flag'){ resetWorld(runtime, true); return res(); }
+    if(b.type==='broadcast'){ const msg = String(b.arg||'start').trim(); enqueueBroadcast(runtime, msg); return res(); }
+    if(b.type==='when_recv'){ return res(); }
+
+    if(b.type==='move'){
+      const steps = Number(b.arg||10);
+      const rad = s.angle * Math.PI/180;
+      applyMotion(runtime, s, Math.cos(rad)*steps, Math.sin(rad)*steps);
+      return res();
+    }
+    if(b.type==='turn'){ s.angle = (s.angle + Number(b.arg||15)) % 360; drawStage(runtime); return res(); }
+    if(b.type==='goto'){ const [x,y] = parsePair(b.arg, s.x, s.y); s.x=x; s.y=y; clampSprite(runtime,s); drawStage(runtime); return res(); }
+    if(b.type==='point'){ s.angle = Number(b.arg||90)%360; drawStage(runtime); return res(); }
+    if(b.type==='setxy'){ const [x,y] = parsePair(b.arg, 100, 100); s.x=x; s.y=y; clampSprite(runtime,s); drawStage(runtime); return res(); }
+    if(b.type==='glide'){
+      const [ms,x,y] = parseTriple(b.arg, 500, s.x, s.y);
+      const startX=s.x, startY=s.y; const dx=x-startX, dy=y-startY; const start=performance.now();
+      const step=(now)=>{
+        const t=Math.min(1,(now-start)/ms);
+        s.x=startX+dx*t; s.y=startY+dy*t; clampSprite(runtime,s); drawStage(runtime);
+        if(t<1 && runtime.running) runtime.timer=requestAnimationFrame(step);
+        else { runtime.timer=null; res(); }
+      };
+      runtime.timer=requestAnimationFrame(step); return;
+    }
+    if(b.type==='bounce_edges'){
+      if(isOnEdge(runtime, s)){ s.angle = (s.angle+180)%360; }
+      drawStage(runtime); return res();
+    }
+
+    if(b.type==='pen_down'){ runtime.pen=true; return res(); }
+    if(b.type==='pen_up'){ runtime.pen=false; return res(); }
+    if(b.type==='clear'){ runtime.ctx.clearRect(0,0,runtime.canvas.width,runtime.canvas.height); drawStage(runtime); return res(); }
+    if(b.type==='pen_color'){ runtime.penColor = String(b.arg||'#2dd4bf'); return res(); }
+    if(b.type==='pen_size'){ runtime.penSize = Number(b.arg||2); return res(); }
+
+    if(b.type==='wait'){ runtime.timer=setTimeout(()=>{ runtime.timer=null; res(); }, Number(b.arg||200)); return; }
+    if(b.type==='repeat'){ return res(); }
+    if(b.type==='forever'){ return res(); }
+    if(b.type==='if_gt'){
+      const [varName, val] = String(b.arg||'score,10').split(',');
+      const lhs = getVar(runtime, varName.trim());
+      // In this simplified engine, condition acts as hint; next block continues regardless
+      return res();
+    }
+    if(b.type==='if_on_edge'){ /* no-op; sensing used visually */ return res(); }
+
+    if(b.type==='set_var'){ const [varName, val] = String(b.arg||'score,0').split(','); setVar(runtime, varName.trim(), Number(val)); drawStage(runtime); return res(); }
+    if(b.type==='change_var'){ const [varName, delta] = String(b.arg||'score,1').split(','); changeVar(runtime, varName.trim(), Number(delta)); drawStage(runtime); return res(); }
+    if(b.type==='list_add'){ const [listName, item] = String(b.arg||'items,hello').split(','); addListItem(runtime, listName.trim(), item); return res(); }
+    if(b.type==='list_remove'){ const [listName, idx] = String(b.arg||'items,0').split(','); removeListItem(runtime, listName.trim(), Number(idx)); return res(); }
+
+    if(b.type==='say'){ openModal('Say', String(b.arg||'hello'), false, ()=>{}); return res(); }
+    if(b.type==='size'){ const [w,h] = parsePair(b.arg, s.w, s.h); s.w=Math.max(8,Math.min(256,w)); s.h=Math.max(8,Math.min(256,h)); clampSprite(runtime,s); drawStage(runtime); return res(); }
+    if(b.type==='costume'){ const color=String(b.arg||'#9ca3af'); s.costume={fill:color}; drawStage(runtime); return res(); }
+    if(b.type==='debug'){ console.log('[Wolf]', b.arg||''); return res(); }
+
+    return res();
+  });
+}
+
+/* ------------------------------------------------------------------------
+   Final glue for runtime creation when opening Create
+   ------------------------------------------------------------------------ */
+function createRuntimeForPage(){
+  const proj = ensureProject();
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+  const coords = document.getElementById('coords');
+  const runtime = createRuntime(proj, canvas, ctx, coords);
+  canvas._runtime = runtime;
+  fullRender(runtime);
+  return runtime;
+}
+
+/* ------------------------------------------------------------------------
+   End
+   ------------------------------------------------------------------------ */
+</script>
+</body>
+</html>
